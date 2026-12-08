@@ -1,0 +1,221 @@
+_format_version: "3.0"
+
+services:
+  - name: auth
+    url: http://auth:9999
+    routes:
+      - name: auth
+        paths:
+          - /auth/v1
+    plugins:
+      - name: cors
+        config:
+          origins:
+            - "*"
+          methods:
+            - GET
+            - POST
+            - PUT
+            - PATCH
+            - DELETE
+            - OPTIONS
+          headers:
+            - Accept
+            - Authorization
+            - Content-Type
+            - X-Client-Info
+            - apikey
+          exposed_headers:
+            - X-Total-Count
+          credentials: true
+          max_age: 3600
+
+  - name: rest
+    url: http://rest:3000
+    routes:
+      - name: rest
+        paths:
+          - /rest/v1
+    plugins:
+      - name: cors
+        config:
+          origins:
+            - "*"
+          methods:
+            - GET
+            - POST
+            - PUT
+            - PATCH
+            - DELETE
+            - OPTIONS
+          headers:
+            - Accept
+            - Authorization
+            - Content-Type
+            - X-Client-Info
+            - apikey
+            - Prefer
+            - Range
+            - Content-Range
+          exposed_headers:
+            - X-Total-Count
+            - Content-Range
+            - Accept-Ranges
+          credentials: true
+          max_age: 3600
+
+  - name: realtime
+    url: http://realtime:4000
+    routes:
+      - name: realtime
+        paths:
+          - /realtime/v1
+    plugins:
+      - name: cors
+        config:
+          origins:
+            - "*"
+          methods:
+            - GET
+            - POST
+            - PUT
+            - PATCH
+            - DELETE
+            - OPTIONS
+          headers:
+            - Accept
+            - Authorization
+            - Content-Type
+            - X-Client-Info
+            - apikey
+          credentials: true
+          max_age: 3600
+
+  - name: storage
+    url: http://storage:5000
+    routes:
+      - name: storage
+        paths:
+          - /storage/v1
+    plugins:
+      - name: cors
+        config:
+          origins:
+            - "*"
+          methods:
+            - GET
+            - POST
+            - PUT
+            - PATCH
+            - DELETE
+            - OPTIONS
+          headers:
+            - Accept
+            - Authorization
+            - Content-Type
+            - X-Client-Info
+            - apikey
+          credentials: true
+          max_age: 3600
+
+  - name: functions
+    url: http://functions:9000
+    routes:
+      - name: functions
+        paths:
+          - /functions/v1
+    plugins:
+      - name: cors
+        config:
+          origins:
+            - "*"
+          methods:
+            - GET
+            - POST
+            - PUT
+            - PATCH
+            - DELETE
+            - OPTIONS
+          headers:
+            - Accept
+            - Authorization
+            - Content-Type
+            - X-Client-Info
+            - apikey
+          credentials: true
+          max_age: 3600
+
+  - name: pg-meta
+    url: http://meta:8080
+    routes:
+      - name: pg-meta
+        paths:
+          - /pg/meta
+    plugins:
+      - name: cors
+        config:
+          origins:
+            - "*"
+          methods:
+            - GET
+            - POST
+            - PUT
+            - PATCH
+            - DELETE
+            - OPTIONS
+          headers:
+            - Accept
+            - Authorization
+            - Content-Type
+            - X-Client-Info
+            - apikey
+          credentials: true
+          max_age: 3600
+
+consumers:
+  - username: anon
+    custom_id: anon
+    keyauth_credentials:
+      - key: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXxjNni43kdQwgnWNReilDMblYTn_I0
+  - username: service_role
+    custom_id: service_role
+    keyauth_credentials:
+      - key: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImV4cCI6MTk4MzgxMjk5Nn0.EGIM96RAZx35lJzdJsyH-qQwv8Hdp7fsn3W0YpN81IU
+
+plugins:
+  - name: key-auth
+    route: auth
+    config:
+      key_names:
+        - apikey
+      hide_credentials: false
+  - name: key-auth
+    route: rest
+    config:
+      key_names:
+        - apikey
+      hide_credentials: false
+  - name: key-auth
+    route: realtime
+    config:
+      key_names:
+        - apikey
+      hide_credentials: false
+  - name: key-auth
+    route: storage
+    config:
+      key_names:
+        - apikey
+      hide_credentials: false
+  - name: key-auth
+    route: functions
+    config:
+      key_names:
+        - apikey
+      hide_credentials: false
+  - name: key-auth
+    route: pg-meta
+    config:
+      key_names:
+        - apikey
+      hide_credentials: false

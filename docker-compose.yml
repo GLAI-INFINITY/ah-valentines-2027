@@ -1,0 +1,241 @@
+version: '3.8'
+
+services:
+  # Supabase local development stack
+  # Based on supabase/cli docker-compose.yml
+  # Run with: docker-compose up -d
+
+  postgres:
+    image: supabase/postgres:15.1.0.117
+    container_name: ah-valentines-postgres
+    environment:
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: postgres
+    ports:
+      - "54322:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./supabase/migrations:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - ah-valentines-network
+
+  studio:
+    image: supabase/studio:20240115-rc.0
+    container_name: ah-valentines-studio
+    ports:
+      - "54323:3000"
+    environment:
+      SUPABASE_URL: http://kong:8000
+      STUDIO_PG_META_URL: http://meta:8080
+      POSTGRES_PASSWORD: postgres
+      DEFAULT_ORGANIZATION: AH Valentine's 2027
+      DEFAULT_PROJECT: local-dev
+    depends_on:
+      - kong
+    networks:
+      - ah-valentines-network
+
+  kong:
+    image: kong:3.0
+    container_name: ah-valentines-kong
+    ports:
+      - "54321:8000"
+      - "54444:8443"
+    environment:
+      KONG_DATABASE: "off"
+      KONG_DECLARATIVE_CONFIG: /kong/kong.yml
+      KONG_DNS_ORDER: LAST,A,SRV
+      KONG_PLUGINS: request-transformer,cors,key-auth,acl
+    volumes:
+      - ./supabase/kong.yml:/kong/kong.yml:ro
+    depends_on:
+      - postgres
+      - auth
+      - rest
+      - realtime
+      - storage
+      - meta
+      - functions
+    networks:
+      - ah-valentines-network
+
+  auth:
+    image: supabase/gotrue:v2.151.0
+    container_name: ah-valentines-auth
+    environment:
+      GOTRUE_API_HOST: 0.0.0.0
+      GOTRUE_API_PORT: 9999
+      GOTRUE_DB_DRIVER: postgres
+      GOTRUE_DB_DATABASE_URL: postgres://postgres:postgres@postgres:5432/postgres?search_path=auth
+      GOTRUE_SITE_URL: http://localhost:3000
+      GOTRUE_URI_ALLOW_LIST: http://localhost:3000,http://localhost:3000/**
+      GOTRUE_JWT_SECRET: super-secret-jwt-token-with-at-least-32-characters-long
+      GOTRUE_JWT_EXP: 3600
+      GOTRUE_JWT_DEFAULT_GROUP_NAME: authenticated
+      GOTRUE_EXTERNAL_EMAIL_ENABLED: "true"
+      GOTRUE_MAILER_AUTOCONFIRM: "true"
+      GOTRUE_MAILER_URLPATHS_INVITE: /auth/verify
+      GOTRUE_MAILER_URLPATHS_CONFIRMATION: /auth/verify
+      GOTRUE_MAILER_URLPATHS_RECOVERY: /auth/verify
+      GOTRUE_MAILER_URLPATHS_EMAIL_CHANGE: /auth/verify
+      GOTRUE_SMTP_ADMIN_EMAIL: admin@localhost
+      GOTRUE_SMTP_HOST: smtp
+      GOTRUE_SMTP_PORT: "2525"
+      GOTRUE_SMTP_USER: ""
+      GOTRUE_SMTP_PASS: ""
+      GOTRUE_SMTP_SENDER_NAME: "AH Valentine's 2027"
+      GOTRUE_DISABLE_SIGNUP: "false"
+    depends_on:
+      - postgres
+    networks:
+      - ah-valentines-network
+
+  rest:
+    image: supabase/postgrest:v12.2.0
+    container_name: ah-valentines-rest
+    environment:
+      PGRST_DB_URI: postgres://postgres:postgres@postgres:5432/postgres
+      PGRST_DB_SCHEMA: public
+      PGRST_DB_ANON_ROLE: anon
+      PGRST_JWT_SECRET: super-secret-jwt-token-with-at-least-32-characters-long
+      PGRST_DB_USE_LEGACY_GUCS: "false"
+    depends_on:
+      - postgres
+    networks:
+      - ah-valentines-network
+
+  realtime:
+    image: supabase/realtime:v2.30.1
+    container_name: ah-valentines-realtime
+    environment:
+      PORT: 4000
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_USER: postgres
+      DB_PASSWORD: postgres
+      DB_NAME: postgres
+      DB_AFTER_CONNECT_QUERY: "SET search_path TO _realtime"
+      JWT_SECRET: super-secret-jwt-token-with-at-least-32-characters-long
+      SECRET_KEY_BASE: secret-key-base-for-elixir
+      ERL_AFLAGS: "-proto_dist inet_tcp"
+      REPLICATION_MODE: RLS
+    command: ["/opt/realtime/bin/migrate", "/opt/realtime/bin/realtime", "start"]
+    depends_on:
+      - postgres
+    networks:
+      - ah-valentines-network
+
+  storage:
+    image: supabase/storage-api:v1.10.4
+    container_name: ah-valentines-storage
+    environment:
+      ANON_KEY: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXxjNni43kdQwgnWNReilDMblYTn_I0
+      SERVICE_KEY: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImV4cCI6MTk4MzgxMjk5Nn0.EGIM96RAZx35lJzdJsyH-qQwv8Hdp7fsn3W0YpN81IU
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: 5432
+      POSTGRES_DB: postgres
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      STORAGE_BACKEND: file
+      FILE_STORAGE_BACKEND_PATH: /var/lib/storage
+      TENANT_ID: stub
+      REGION: stub
+      GLOBAL_S3_BUCKET: stub
+      ENABLE_IMAGE_TRANSFORMATION: "true"
+      IMGPROXY_URL: http://imgproxy:5001
+    volumes:
+      - storage_data:/var/lib/storage
+    depends_on:
+      - postgres
+      - imgproxy
+    networks:
+      - ah-valentines-network
+
+  imgproxy:
+    image: darthsim/imgproxy:v3.9.0
+    container_name: ah-valentines-imgproxy
+    environment:
+      IMGPROXY_BIND: ":5001"
+      IMGPROXY_LOCAL_FILESYSTEM_ROOT: /var/lib/storage
+    volumes:
+      - storage_data:/var/lib/storage
+    networks:
+      - ah-valentines-network
+
+  meta:
+    image: supabase/postgres-meta:v0.82.0
+    container_name: ah-valentines-meta
+    environment:
+      PG_META_PORT: 8080
+      PG_META_DB_HOST: postgres
+      PG_META_DB_PORT: 5432
+      PG_META_DB_NAME: postgres
+      PG_META_DB_USER: postgres
+      PG_META_DB_PASSWORD: postgres
+    depends_on:
+      - postgres
+    networks:
+      - ah-valentines-network
+
+  functions:
+    image: supabase/edge-runtime:v1.54.0
+    container_name: ah-valentines-functions
+    environment:
+      SUPABASE_FUNCTIONS_VERIFY_JWT: "false"
+    volumes:
+      - ./supabase/functions:/home/deno/functions:ro
+    networks:
+      - ah-valentines-network
+
+  smtp:
+    image: mailhog/mailhog:v1.0.1
+    container_name: ah-valentines-smtp
+    ports:
+      - "54324:8025"  # Web UI
+      - "2525:1025"   # SMTP
+    networks:
+      - ah-valentines-network
+
+  # Next.js app (optional - can run locally instead)
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: ah-valentines-app
+    ports:
+      - "3000:3000"
+    environment:
+      NEXT_PUBLIC_SUPABASE_URL: http://localhost:54321
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXxjNni43kdQwgnWNReilDMblYTn_I0
+      SUPABASE_SERVICE_ROLE_KEY: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImV4cCI6MTk4MzgxMjk5Nn0.EGIM96RAZx35lJzdJsyH-qQwv8Hdp7fsn3W0YpN81IU
+      NEXT_PUBLIC_APP_URL: http://localhost:3000
+      NEXT_PUBLIC_AUTH_REDIRECT_URL: http://localhost:3000/auth/callback
+      NEXT_PUBLIC_EVENT_YEAR: 2027
+      NODE_ENV: development
+    volumes:
+      - ./src:/app/src:ro
+      - ./public:/app/public:ro
+      - ./package.json:/app/package.json:ro
+      - ./pnpm-lock.yaml:/app/pnpm-lock.yaml:ro
+      - ./next.config.ts:/app/next.config.ts:ro
+      - ./tsconfig.json:/app/tsconfig.json:ro
+      - ./tailwind.config.ts:/app/tailwind.config.ts:ro
+    depends_on:
+      - kong
+    networks:
+      - ah-valentines-network
+    profiles:
+      - with-app
+
+volumes:
+  postgres_data:
+  storage_data:
+
+networks:
+  ah-valentines-network:
+    driver: bridge
