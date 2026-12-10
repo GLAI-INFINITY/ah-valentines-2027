@@ -9902,3 +9902,30 @@ This will cause a hydration error.
  
 [browser] <p> cannot contain a nested <ul>.
 See this log for the ancestor stack trace. 
+ GET / 200 in 546ms (next.js: 18ms, proxy.ts: 18ms, application-code: 509ms)
+ GET / 200 in 672ms (next.js: 18ms, proxy.ts: 16ms, application-code: 638ms)
+ GET /favicon-16x16.png 404 in 429ms (next.js: 191ms, application-code: 238ms)
+ GET /auth/register 200 in 223ms (next.js: 18ms, proxy.ts: 17ms, application-code: 188ms)
+[browser] Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozilla.org/en-US/docs/Web/HTML/Element/template). 
+[browser] Detected `scroll-behavior: smooth` on the `<html>` element. To disable smooth scrolling during route transitions, add `data-scroll-behavior="smooth"` to your <html> element. Learn more: https://nextjs.org/docs/messages/missing-data-scroll-behavior
+[browser] Registration error: AuthApiError: Email address "example@gmail.com" is invalid
+    at async handleSubmit (src/app/auth/register/page.tsx:93:31)
+  91 |
+  92 |     try {
+> 93 |       const { data, error } = await supabase.auth.signUp({
+     |                               ^
+  94 |         email,
+  95 |         password,
+  96 |         options: { (src/app/auth/register/page.tsx:132:15)
+ GET /contact 200 in 1066ms (next.js: 826ms, proxy.ts: 11ms, application-code: 229ms)
+ GET /privacy 200 in 960ms (next.js: 710ms, proxy.ts: 14ms, application-code: 236ms)
+ GET /contact 200 in 159ms (next.js: 17ms, proxy.ts: 17ms, application-code: 126ms)
+ GET /auth/login?redirect=%2Fadmin 200 in 339ms (next.js: 20ms, proxy.ts: 15ms, application-code: 303ms)
+ GET /favicon-16x16.png 404 in 282ms (next.js: 31ms, application-code: 251ms)
+ GET /auth/login 200 in 321ms (next.js: 14ms, proxy.ts: 14ms, application-code: 293ms)
+ GET /favicon-16x16.png 404 in 297ms (next.js: 38ms, application-code: 259ms)
+ GET /help 200 in 969ms (next.js: 750ms, proxy.ts: 12ms, application-code: 207ms)
+[browser] Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozilla.org/en-US/docs/Web/HTML/Element/template). 
+[browser] Detected `scroll-behavior: smooth` on the `<html>` element. To disable smooth scrolling during route transitions, add `data-scroll-behavior="smooth"` to your <html> element. Learn more: https://nextjs.org/docs/messages/missing-data-scroll-behavior
+ GET /auth/login?redirect=%2Fsettings 307 in 31ms (proxy.ts: 13ms)
+ GET /auth/login?redirect=%2Fsettings 200 in 187ms (next.js: 16ms, proxy.ts: 12ms, application-code: 159ms)
