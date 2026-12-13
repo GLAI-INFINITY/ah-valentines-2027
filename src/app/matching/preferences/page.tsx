@@ -33,19 +33,20 @@ export default function MatchingPreferencesPage() {
       max_age: Number(maxAge),
     });
 
-    setSaving(false);
     if (result.error) {
+      setSaving(false);
       toast({ variant: "destructive", title: "Could not save preferences", description: typeof result.error === "string" ? result.error : "Check the values and try again." });
       return;
     }
 
     const interestsResult = await saveMatchingInterests(interestsText.split(","));
     if (interestsResult.error) {
-      toast({ variant: "destructive", title: "Preferences saved, interests not saved", description: typeof interestsResult.error === "string" ? interestsResult.error : "Please review your interests." });
       setSaving(false);
+      toast({ variant: "destructive", title: "Preferences saved, interests not saved", description: typeof interestsResult.error === "string" ? interestsResult.error : "Please review your interests." });
       return;
     }
 
+    setSaving(false);
     setSaved(true);
     toast({ title: "Preferences saved", description: "Your private preferences and interests have been updated." });
   }
