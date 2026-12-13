@@ -3,7 +3,8 @@
 import { useState } from "react";
 import { MainLayout } from "@/components/layout/main-layout";
 import { Button, Card, CardContent, CardHeader, CardTitle, Input, Label } from "@/components/ui";
-import { saveMatchingPreferences, requestAutomaticMatch } from "@/lib/actions/matching";
+import { saveMatchingPreferences, saveMatchingInterests, requestAutomaticMatch } from "@/lib/actions/matching";
+import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/components/ui/use-toast";
 
 export default function MatchingPreferencesPage() {
@@ -13,6 +14,7 @@ export default function MatchingPreferencesPage() {
   const [preferredGender, setPreferredGender] = useState<"MEN" | "WOMEN" | "EVERYONE">("EVERYONE");
   const [minAge, setMinAge] = useState("18");
   const [maxAge, setMaxAge] = useState("30");
+  const [interestsText, setInterestsText] = useState("");
   const [saving, setSaving] = useState(false);
   const [requesting, setRequesting] = useState(false);
   const [saved, setSaved] = useState(false);
@@ -37,8 +39,15 @@ export default function MatchingPreferencesPage() {
       return;
     }
 
+    const interestsResult = await saveMatchingInterests(interestsText.split(","));
+    if (interestsResult.error) {
+      toast({ variant: "destructive", title: "Preferences saved, interests not saved", description: typeof interestsResult.error === "string" ? interestsResult.error : "Please review your interests." });
+      setSaving(false);
+      return;
+    }
+
     setSaved(true);
-    toast({ title: "Preferences saved", description: "Your private matching preferences have been updated." });
+    toast({ title: "Preferences saved", description: "Your private preferences and interests have been updated." });
   }
 
   async function handleRequestMatch() {
@@ -99,6 +108,11 @@ export default function MatchingPreferencesPage() {
                   <Label htmlFor="maxAge">Maximum age</Label>
                   <Input id="maxAge" type="number" min="18" max="100" value={maxAge} onChange={(event) => { setMaxAge(event.target.value); setSaved(false); }} required />
                 </div>
+              </div>
+              <div>
+                <Label htmlFor="interests">Your interests (comma separated)</Label>
+                <Textarea id="interests" value={interestsText} onChange={(event) => { setInterestsText(event.target.value); setSaved(false); }} placeholder="Music, books, hiking, films" rows={3} />
+                <p className="mt-1 text-xs text-fg-muted">Optional. Shared interests can improve your compatibility score. Use up to 20 interests.</p>
               </div>
               <Button type="submit" disabled={saving} className="w-full">{saving ? "Saving..." : "Save preferences"}</Button>
             </form>
