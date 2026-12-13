@@ -237,7 +237,7 @@ function MatchingContent() {
             : match.participant_a_id;
 
           const { data: matchedProfile } = await supabase
-            .from("participants")
+            .from("participant_profiles")
             .select("*")
             .eq("id", matchedParticipantId)
             .single();
