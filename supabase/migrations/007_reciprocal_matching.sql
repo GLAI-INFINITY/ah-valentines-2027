@@ -238,3 +238,64 @@ $$;
 
 REVOKE ALL ON FUNCTION public.request_automatic_match() FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION public.request_automatic_match() TO authenticated;
+
+
+-- Admin fallback processes the same participant-request queue using the exact same
+-- matching function. It does not implement a second pairing algorithm.
+CREATE OR REPLACE FUNCTION public.run_queued_matching()
+RETURNS TABLE(processed_requests INTEGER, created_matches INTEGER)
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+DECLARE
+  v_admin UUID := auth.uid();
+  v_requester UUID;
+  v_previous_subject TEXT;
+  v_before UUID;
+  v_created INTEGER := 0;
+  v_processed INTEGER := 0;
+BEGIN
+  IF v_admin IS NULL OR NOT public.is_admin(v_admin) THEN
+    RAISE EXCEPTION 'Admin access required';
+  END IF;
+
+  v_previous_subject := current_setting('request.jwt.claim.sub', TRUE);
+
+  FOR v_requester IN
+    SELECT participant_id
+    FROM public.matchmaking_requests
+    WHERE status = 'pending'
+    ORDER BY created_at
+  LOOP
+    BEGIN
+      v_processed := v_processed + 1;
+      SELECT id INTO v_before
+      FROM public.matches
+      WHERE (participant_a_id = v_requester OR participant_b_id = v_requester)
+        AND status IN ('pending', 'active')
+      LIMIT 1;
+
+      PERFORM set_config('request.jwt.claim.sub', v_requester::text, TRUE);
+      PERFORM * FROM public.request_automatic_match();
+
+      IF v_before IS NULL AND EXISTS (
+        SELECT 1 FROM public.matches
+        WHERE (participant_a_id = v_requester OR participant_b_id = v_requester)
+          AND status = 'pending'
+      ) THEN
+        v_created := v_created + 1;
+      END IF;
+    EXCEPTION WHEN OTHERS THEN
+      -- A concurrent request or ineligible queue entry should not abort the batch.
+      CONTINUE;
+    END;
+  END LOOP;
+
+  PERFORM set_config('request.jwt.claim.sub', COALESCE(v_previous_subject, ''), TRUE);
+  RETURN QUERY SELECT v_processed, v_created;
+END;
+$$;
+
+REVOKE ALL ON FUNCTION public.run_queued_matching() FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.run_queued_matching() TO authenticated;
