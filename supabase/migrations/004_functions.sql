@@ -97,6 +97,11 @@ RETURNS UUID AS $$
 DECLARE
     new_round_id UUID;
 BEGIN
+    -- Only administrators may create matching rounds.
+    IF NOT is_admin() THEN
+        RAISE EXCEPTION 'Admin access required';
+    END IF;
+
     -- Check if round number already exists
     IF EXISTS (SELECT 1 FROM matching_rounds WHERE round_number = p_round_number) THEN
         RAISE EXCEPTION 'Round number % already exists', p_round_number;
@@ -315,7 +320,8 @@ BEGIN
     FROM identity_reveal_requests
     WHERE id = p_request_id
     AND recipient_id = auth.uid()
-    AND status = 'pending';
+    AND status = 'pending'
+    FOR UPDATE;
 
     IF NOT FOUND THEN
         RAISE EXCEPTION 'Identity reveal request not found or not authorized';
