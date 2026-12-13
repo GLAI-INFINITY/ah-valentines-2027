@@ -83,3 +83,24 @@ Matching, messaging, and participant hooks include development/E2E mock paths. K
 ## 7. Safety boundary
 
 The existing `HollowTorch/ah-valentines` Vercel/Railway/Neon deployment remains the reference production system. This branch and its pull request are development-only. No production migration or deployment is authorized by this audit.
+
+
+## 8. Work completed on the unified branch
+
+The following development-only changes have now been added after the initial audit:
+
+- `006_profile_contract_bridge.sql`: introduces the `participant_profiles` contract expected by the app, backfills existing participant records, preserves the existing participant IDs/FKs during transition, and adds RLS. Verification and moderation fields are protected by a database trigger. This is intentionally a compatibility bridge, not permission to keep two participant models permanently.
+- `007_reciprocal_matching.sql`: adds private age/gender matching preferences, participant request queue, event matching switch, interest-based compatibility metadata, a single transactional request-matching function, and an admin queue processor that invokes the same engine. The engine checks reciprocal age/gender preferences, eligibility, blocks, previous pairs, and existing pending/active matches.
+- `006_profile_contract_bridge.sql` also adds match acceptance state and `respond_to_match`; a match remains pending until both participants accept.
+- `008_messaging_contract_bridge.sql`: adds compatibility fields for chat-request, conversation, identity-reveal, message, and notification actions while retaining legacy fields used by existing SQL policies/functions.
+- The matching page now loads profiles from `participant_profiles` and provides accept/decline controls for pending matches.
+- The matching-preferences page and server actions save private preferences/interests and submit requests to the database matching engine.
+- The admin matching action no longer creates a separate random pairing set; it calls the same database queue processor.
+
+## 9. Remaining validation and implementation blockers
+
+These changes have **not** been applied to any Supabase database and have not been validated with `supabase db reset`, a PostgreSQL parser, TypeScript, lint, unit tests, or Playwright. No GitHub Actions workflow runs were available for the branch at the time of the latest check. Do not deploy these migrations yet.
+
+The profile bridge intentionally preserves the old `participants` table as a temporary FK target. A later migration must port every remaining SQL function, view, admin endpoint, and RLS policy to `participant_profiles` before that legacy table can be retired. The matching-preferences form currently uses a small, explicit gender model (MALE/FEMALE; MEN/WOMEN/EVERYONE) inherited from the original app. The messaging contract bridges also require end-to-end tests, particularly around RLS and mutual identity consent. The identity-reveal server action and UI still need a full security and workflow reconciliation.
+
+The next mandatory step is to run the migration chain against a clean local Supabase instance, correct every SQL error, then add integration tests for profile creation, reciprocal matching, concurrent requests, mutual acceptance, chat requests, notification delivery, and identity consent. Until those checks pass, the branch is development work only.
