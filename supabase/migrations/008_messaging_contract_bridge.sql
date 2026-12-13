@@ -18,10 +18,24 @@ ALTER TABLE public.chat_requests
 CREATE OR REPLACE FUNCTION public.sync_chat_request_contract()
 RETURNS TRIGGER LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
 BEGIN
-  NEW.sender_id := COALESCE(NEW.sender_id, NEW.requester_id);
-  NEW.receiver_id := COALESCE(NEW.receiver_id, NEW.recipient_id);
-  NEW.requester_id := COALESCE(NEW.requester_id, NEW.sender_id);
-  NEW.recipient_id := COALESCE(NEW.recipient_id, NEW.receiver_id);
+  IF TG_OP = 'UPDATE' AND NEW.requester_id IS DISTINCT FROM OLD.requester_id THEN
+    NEW.sender_id := NEW.requester_id;
+  ELSIF TG_OP = 'UPDATE' AND NEW.sender_id IS DISTINCT FROM OLD.sender_id THEN
+    NEW.requester_id := NEW.sender_id;
+  ELSE
+    NEW.sender_id := COALESCE(NEW.sender_id, NEW.requester_id);
+    NEW.requester_id := COALESCE(NEW.requester_id, NEW.sender_id);
+  END IF;
+
+  IF TG_OP = 'UPDATE' AND NEW.recipient_id IS DISTINCT FROM OLD.recipient_id THEN
+    NEW.receiver_id := NEW.recipient_id;
+  ELSIF TG_OP = 'UPDATE' AND NEW.receiver_id IS DISTINCT FROM OLD.receiver_id THEN
+    NEW.recipient_id := NEW.receiver_id;
+  ELSE
+    NEW.receiver_id := COALESCE(NEW.receiver_id, NEW.recipient_id);
+    NEW.recipient_id := COALESCE(NEW.recipient_id, NEW.receiver_id);
+  END IF;
+
   NEW.requested_at := COALESCE(NEW.requested_at, NEW.created_at, NOW());
   RETURN NEW;
 END;
