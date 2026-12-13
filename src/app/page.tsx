@@ -159,7 +159,7 @@ export default function LandingPage() {
           </div>
         </section>
 
-        <section className="container mx-auto px-4 py-20 sm:px-6 md:py-28 lg:px-8">
+        <section id="experience" className="container mx-auto px-4 py-20 sm:px-6 md:py-28 lg:px-8">
           <div className="mx-auto mb-14 max-w-2xl text-center">
             <p className="text-xs font-bold uppercase tracking-[0.22em] text-burgundy-600">The experience</p>
             <h2 className="mt-4 font-display text-4xl font-semibold tracking-tight text-charcoal-900 sm:text-5xl">More than a match.<br /><span className="italic text-burgundy-600">A moment worth discovering.</span></h2>
@@ -181,7 +181,7 @@ export default function LandingPage() {
           </div>
         </section>
 
-        <section className="bg-[#2b1018] py-20 text-white md:py-24">
+        <section id="how-it-works" className="bg-[#2b1018] py-20 text-white md:py-24">
           <div className="container mx-auto px-4 sm:px-6 lg:px-8">
             <div className="mx-auto max-w-3xl text-center">
               <p className="text-xs font-bold uppercase tracking-[0.24em] text-rose-300">A simple beginning</p>
