@@ -39,7 +39,7 @@ export async function createMatchingRound(roundNumber: number) {
   try {
     const { data, error } = await supabase
       .from("matching_rounds")
-      .insert({ round_number: roundNumber, status: "pending" })
+      .insert({ round_number: roundNumber, status: "open" })
       .select()
       .single();
 
