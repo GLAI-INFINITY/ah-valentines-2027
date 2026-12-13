@@ -686,7 +686,7 @@ GRANT EXECUTE ON FUNCTION block_user(UUID, TEXT) TO authenticated;
 GRANT EXECUTE ON FUNCTION unblock_user(UUID) TO authenticated;
 GRANT EXECUTE ON FUNCTION report_user(UUID, TEXT, TEXT, UUID, UUID) TO authenticated;
 GRANT EXECUTE ON FUNCTION update_participant_status(UUID, TEXT, TEXT) TO authenticated;
-GRANT EXECUTE ON FUNCTION resolve_report(UUID, TEXT, UUID, TEXT, TIMESTAMPTZ) TO authenticated;
+GRANT EXECUTE ON FUNCTION resolve_report(UUID, TEXT, TEXT, UUID, TIMESTAMPTZ) TO authenticated;
 GRANT EXECUTE ON FUNCTION log_admin_action(TEXT, TEXT, UUID, JSONB) TO authenticated;
 
 -- Grant execute on helper functions
