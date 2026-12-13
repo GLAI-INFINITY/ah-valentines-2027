@@ -221,3 +221,39 @@ export async function requestAutomaticMatch() {
   revalidatePath("/messages");
   return { data: Array.isArray(data) ? data[0] : data, error: null };
 }
+
+
+export async function saveMatchingInterests(interests: string[]) {
+  const cleaned = [...new Set(interests.map((value) => value.trim()).filter(Boolean))]
+    .slice(0, 20);
+
+  if (cleaned.some((value) => value.length > 40)) {
+    return { error: "Each interest must be 40 characters or fewer" };
+  }
+
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return { error: "Unauthorized" };
+
+  const { data: profile, error: profileError } = await supabase
+    .from("participant_profiles")
+    .select("id")
+    .eq("user_id", user.id)
+    .single();
+
+  if (profileError || !profile) return { error: "Participant profile not found" };
+
+  const { error } = await supabase
+    .from("participant_profiles")
+    .update({ interests: cleaned })
+    .eq("id", profile.id);
+
+  if (error) {
+    console.error("Failed to save matching interests:", error);
+    return { error: "Unable to save interests" };
+  }
+
+  revalidatePath("/profile");
+  revalidatePath("/matching");
+  return { data: { interests: cleaned }, error: null };
+}
