@@ -2,11 +2,12 @@ import { createClient, createAdminClient } from "@/lib/supabase/server";
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 
-export async function POST() {
+export async function POST(request: Request) {
   const cookieStore = await cookies();
   const isE2EBypass =
     process.env.NODE_ENV !== "production" &&
-    cookieStore.get("e2e-test-bypass")?.value === "true";
+    (cookieStore.get("e2e-test-bypass")?.value === "true" ||
+      request.headers.get("x-e2e-test-bypass") === "true");
 
   // E2E bypass is deliberately non-functional outside non-production test runs.
   if (isE2EBypass) {
