@@ -92,7 +92,6 @@ DECLARE
   v_me UUID;
   v_my_pref public.matching_preferences%ROWTYPE;
   v_candidate_id UUID;
-  v_candidate_pref public.matching_preferences%ROWTYPE;
   v_round_id UUID;
   v_match_id UUID;
   v_shared TEXT[];
@@ -135,8 +134,8 @@ BEGIN
     SET status = 'pending', updated_at = NOW()
     WHERE public.matchmaking_requests.status <> 'matched';
 
-  SELECT mr.participant_id, mp.*
-  INTO v_candidate_id, v_candidate_pref
+  SELECT mr.participant_id
+  INTO v_candidate_id
   FROM public.matchmaking_requests mr
   JOIN public.participant_profiles pp ON pp.id = mr.participant_id
   JOIN public.matching_preferences mp ON mp.participant_id = mr.participant_id
@@ -198,13 +197,13 @@ BEGIN
   SELECT COALESCE(array_agg(x.interest ORDER BY x.interest), ARRAY[]::TEXT[])
   INTO v_shared
   FROM (
-    SELECT unnest(v_me_interests.interests) AS interest
-    FROM public.participant_profiles v_me_interests
-    WHERE v_me_interests.id = v_me
+    SELECT unnest(me.interests) AS interest
+    FROM public.participant_profiles me
+    WHERE me.id = v_me
     INTERSECT
-    SELECT unnest(v_candidate_profile.interests)
-    FROM public.participant_profiles v_candidate_profile
-    WHERE v_candidate_profile.id = v_candidate_id
+    SELECT unnest(candidate.interests)
+    FROM public.participant_profiles candidate
+    WHERE candidate.id = v_candidate_id
   ) x;
 
   v_score := LEAST(100, 60 + COALESCE(cardinality(v_shared), 0) * 10);
