@@ -57,8 +57,8 @@ function MatchingRoundsContent() {
   }, [toast]);
 
   // Fetching from the server is the intended external synchronization for this page.
-  // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     void fetchRounds();
   }, [fetchRounds]);
 
