@@ -163,8 +163,8 @@ BEGIN
     )
     AND NOT EXISTS (
       SELECT 1 FROM public.matches m
-      WHERE (m.participant_a_id = LEAST(v_me, mr.participant_id)
-         AND m.participant_b_id = GREATEST(v_me, mr.participant_id))
+      WHERE (m.participant_a_id = v_me AND m.participant_b_id = mr.participant_id)
+         OR (m.participant_a_id = mr.participant_id AND m.participant_b_id = v_me)
     )
     AND NOT EXISTS (
       SELECT 1 FROM public.matches m
