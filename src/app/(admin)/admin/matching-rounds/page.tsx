@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, Suspense } from "react";
+import { useCallback, useEffect, useState, Suspense } from "react";
 import { Plus, ChevronLeft, ChevronRight, Play, Loader2, Heart, Users, CheckCircle, XCircle, Clock, AlertCircle, MoreVertical, Eye } from "lucide-react";
 import { AdminLayout } from "../../admin-layout";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui";
