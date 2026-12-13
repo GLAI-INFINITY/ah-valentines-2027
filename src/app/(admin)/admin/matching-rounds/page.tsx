@@ -38,11 +38,7 @@ function MatchingRoundsContent() {
   const [newRoundNumber, setNewRoundNumber] = useState("");
 
   // Fetch rounds on mount
-  useEffect(() => {
-    fetchRounds();
-  }, []);
-
-  const fetchRounds = async () => {
+  async function fetchRounds() {
     setLoading(true);
     try {
       const response = await fetch("/api/admin/matching-rounds");
@@ -59,7 +55,11 @@ function MatchingRoundsContent() {
     } finally {
       setLoading(false);
     }
-  };
+  }
+
+  useEffect(() => {
+    void fetchRounds();
+  }, []);
 
   const handleCreateRound = async (e: React.FormEvent) => {
     e.preventDefault();
