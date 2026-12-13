@@ -201,3 +201,41 @@ export async function getRoundMatches(roundId: string) {
   if (error) throw error;
   return { data, error: null };
 }
+
+const respondToMatchSchema = z.object({
+  match_id: z.string().uuid(),
+  accept: z.boolean(),
+});
+
+/**
+ * A match remains pending until both participants accept it.
+ * Authorization and the row lock are enforced by the database RPC.
+ */
+export async function respondToMatch(matchId: string, accept: boolean) {
+  const result = respondToMatchSchema.safeParse({ match_id: matchId, accept });
+  if (!result.success) {
+    return { error: result.error.flatten().fieldErrors };
+  }
+
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return { error: "Unauthorized" };
+
+  try {
+    const { data, error } = await supabase.rpc("respond_to_match", {
+      p_match_id: matchId,
+      p_accept: accept,
+    });
+
+    if (error) throw error;
+
+    revalidatePath("/matching");
+    revalidatePath("/messages");
+    revalidatePath("/admin/matches");
+
+    return { data: Array.isArray(data) ? data[0] : data, error: null };
+  } catch (error) {
+    console.error("Failed to respond to match:", error);
+    return { error: "Unable to update your match response. Please try again." };
+  }
+}
