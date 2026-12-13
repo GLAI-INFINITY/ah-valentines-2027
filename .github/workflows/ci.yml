@@ -4,7 +4,7 @@ on:
   push:
     branches: [New, epic-unified-experience]
   pull_request:
-    branches: [main, develop]
+    branches: [New]
 
 env:
   NODE_VERSION: '22.x'
