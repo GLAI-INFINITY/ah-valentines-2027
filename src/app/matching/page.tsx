@@ -210,6 +210,8 @@ function MatchingContent() {
           },
         ];
 
+        // This effect intentionally hydrates the development-only mock state.
+        // eslint-disable-next-line react-hooks/set-state-in-effect
         setMatches(mockMatches);
         if (!disableMockData) {
           setChatRequests(mockChatRequests);
