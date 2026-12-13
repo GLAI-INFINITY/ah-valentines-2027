@@ -50,7 +50,7 @@ function MatchingContent() {
   const [chatRequests, setChatRequests] = useState<ChatRequestWithProfile[]>([]);
 
   // Check if in dev/E2E mode (mock user)
-  const isDevMode = typeof window !== "undefined" && (!process.env.NEXT_PUBLIC_SUPABASE_URL || document.cookie.includes('e2e-test-bypass=true'));
+  const isDevMode = process.env.NODE_ENV !== "production" && typeof window !== "undefined" && (!process.env.NEXT_PUBLIC_SUPABASE_URL || document.cookie.includes('e2e-test-bypass=true'));
 
   // Check if mock data should be disabled (for empty state test)
   const disableMockData = searchParams?.get('mock') === 'false';
