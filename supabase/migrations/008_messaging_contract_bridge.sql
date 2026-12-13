@@ -85,3 +85,46 @@ CREATE INDEX IF NOT EXISTS idx_chat_requests_recipient_id
   ON public.chat_requests(recipient_id);
 CREATE INDEX IF NOT EXISTS idx_notifications_reference
   ON public.notifications(reference_type, reference_id);
+
+
+-- Preserve the legacy columns while accepting the notification names emitted by
+-- the unified participant actions.
+ALTER TABLE public.notifications
+  DROP CONSTRAINT IF EXISTS notifications_type_check;
+ALTER TABLE public.notifications
+  ADD CONSTRAINT notifications_type_check CHECK (type IN (
+    'chat_request_received',
+    'chat_request_accepted',
+    'chat_request_declined',
+    'new_message',
+    'identity_reveal_requested',
+    'identity_reveal_request',
+    'identity_reveal_accepted',
+    'identity_reveal_declined',
+    'match_created',
+    'match_found',
+    'conversation_ended',
+    'user_blocked',
+    'user_reported',
+    'admin_action',
+    'system_announcement',
+    'report_submitted',
+    'report_resolved',
+    'account_suspended',
+    'account_reinstated'
+  ));
+
+CREATE OR REPLACE FUNCTION public.sync_conversation_contract()
+RETURNS TRIGGER LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
+BEGIN
+  NEW.end_reason := COALESCE(NEW.end_reason, NEW.ended_reason);
+  NEW.ended_reason := COALESCE(NEW.ended_reason, NEW.end_reason);
+  NEW.started_at := COALESCE(NEW.started_at, NEW.created_at, NOW());
+  RETURN NEW;
+END;
+$$;
+
+DROP TRIGGER IF EXISTS conversations_sync_contract ON public.conversations;
+CREATE TRIGGER conversations_sync_contract
+BEFORE INSERT OR UPDATE ON public.conversations
+FOR EACH ROW EXECUTE FUNCTION public.sync_conversation_contract();
