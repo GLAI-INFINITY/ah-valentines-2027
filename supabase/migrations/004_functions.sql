@@ -1,4 +1,4 @@
--- AH Valentine's 2027 - Database Functions
+-- AH Valentine's 2027 - Database Functions (Fixed)
 -- Run this after 003_realtime.sql
 
 -- ============================================
@@ -18,7 +18,9 @@ DECLARE
     i INTEGER;
     j INTEGER;
     temp UUID;
-    match_record RECORD;
+    pa_id UUID;
+    pb_id UUID;
+    m_id UUID;
 BEGIN
     -- Verify round exists and is in correct status
     IF NOT EXISTS (
@@ -58,14 +60,17 @@ BEGIN
         eligible_participants[j] := temp;
     END LOOP;
 
-    -- Create matches in pairs
+    -- Create matches in pairs and return them
     FOR i IN 1 .. participant_count / 2 LOOP
         INSERT INTO matches (round_id, participant_a_id, participant_b_id)
         VALUES (round_id, eligible_participants[2*i-1], eligible_participants[2*i])
         RETURNING participant_a_id, participant_b_id, id
-        INTO match_record;
+        INTO pa_id, pb_id, m_id;
 
-        RETURN NEXT match_record;
+        participant_a_id := pa_id;
+        participant_b_id := pb_id;
+        match_id := m_id;
+        RETURN NEXT;
     END LOOP;
 
     -- Update round status
@@ -178,7 +183,7 @@ $$ LANGUAGE plpgsql SECURITY DEFINER;
 
 CREATE OR REPLACE FUNCTION respond_to_chat_request(
     p_chat_request_id UUID,
-    p_action TEXT CHECK (p_action IN ('accept', 'decline'))
+    p_action TEXT
 )
 RETURNS UUID AS $$
 DECLARE
@@ -186,6 +191,11 @@ DECLARE
     conversation_id UUID;
     other_participant UUID;
 BEGIN
+    -- Validate action
+    IF p_action NOT IN ('accept', 'decline') THEN
+        RAISE EXCEPTION 'Invalid action: must be accept or decline';
+    END IF;
+
     -- Get chat request and verify user is receiver
     SELECT cr.*, m.participant_a_id, m.participant_b_id
     INTO request_record
@@ -273,8 +283,8 @@ BEGIN
     other_participant := get_other_participant(p_conversation_id, auth.uid());
 
     -- Create reveal request
-    INSERT INTO identity_reveal_requests (conversation_id, requester_id, recipient_id)
-    VALUES (p_conversation_id, auth.uid(), other_participant)
+    INSERT INTO identity_reveal_requests (conversation_id, requester_id, recipient_id, requester_accepted)
+    VALUES (p_conversation_id, auth.uid(), other_participant, TRUE)
     RETURNING id INTO new_request_id;
 
     RETURN new_request_id;
@@ -287,7 +297,7 @@ $$ LANGUAGE plpgsql SECURITY DEFINER;
 
 CREATE OR REPLACE FUNCTION respond_to_identity_reveal(
     p_request_id UUID,
-    p_action TEXT CHECK (p_action IN ('accept', 'decline'))
+    p_action TEXT
 )
 RETURNS BOOLEAN AS $$
 DECLARE
@@ -295,6 +305,11 @@ DECLARE
     conversation_record RECORD;
     both_accepted BOOLEAN;
 BEGIN
+    -- Validate action
+    IF p_action NOT IN ('accept', 'decline') THEN
+        RAISE EXCEPTION 'Invalid action: must be accept or decline';
+    END IF;
+
     -- Get request and verify user is recipient
     SELECT * INTO request_record
     FROM identity_reveal_requests
@@ -307,12 +322,20 @@ BEGIN
     END IF;
 
     -- Update request
-    UPDATE identity_reveal_requests
-    SET
-        status = p_action || 'd',
-        responded_at = NOW(),
-        CASE WHEN p_action = 'accept' THEN recipient_accepted ELSE requester_accepted END = TRUE
-    WHERE id = p_request_id;
+    IF p_action = 'accept' THEN
+        UPDATE identity_reveal_requests
+        SET
+            status = 'accepted',
+            responded_at = NOW(),
+            recipient_accepted = TRUE
+        WHERE id = p_request_id;
+    ELSE
+        UPDATE identity_reveal_requests
+        SET
+            status = 'declined',
+            responded_at = NOW()
+        WHERE id = p_request_id;
+    END IF;
 
     IF p_action = 'accept' THEN
         -- Check if both have accepted
@@ -452,7 +475,7 @@ $$ LANGUAGE plpgsql SECURITY DEFINER;
 
 CREATE OR REPLACE FUNCTION report_user(
     p_reported_id UUID,
-    p_category TEXT CHECK (p_category IN ('harassment', 'spam', 'inappropriate_content', 'fake_profile', 'safety_concern', 'other')),
+    p_category TEXT,
     p_description TEXT,
     p_match_id UUID DEFAULT NULL,
     p_conversation_id UUID DEFAULT NULL
@@ -461,6 +484,11 @@ RETURNS UUID AS $$
 DECLARE
     new_report_id UUID;
 BEGIN
+    -- Validate category
+    IF p_category NOT IN ('harassment', 'spam', 'inappropriate_content', 'fake_profile', 'safety_concern', 'other') THEN
+        RAISE EXCEPTION 'Invalid category';
+    END IF;
+
     -- Prevent self-report
     IF p_reported_id = auth.uid() THEN
         RAISE EXCEPTION 'Cannot report yourself';
@@ -512,11 +540,16 @@ $$ LANGUAGE plpgsql SECURITY DEFINER;
 
 CREATE OR REPLACE FUNCTION update_participant_status(
     p_user_id UUID,
-    p_status TEXT CHECK (p_status IN ('active', 'suspended', 'banned')),
+    p_status TEXT,
     p_reason TEXT
 )
 RETURNS BOOLEAN AS $$
 BEGIN
+    -- Validate status
+    IF p_status NOT IN ('active', 'suspended', 'banned') THEN
+        RAISE EXCEPTION 'Invalid status: must be active, suspended, or banned';
+    END IF;
+
     -- Verify admin
     IF NOT is_admin() THEN
         RAISE EXCEPTION 'Admin access required';
@@ -548,15 +581,20 @@ $$ LANGUAGE plpgsql SECURITY DEFINER;
 
 CREATE OR REPLACE FUNCTION resolve_report(
     p_report_id UUID,
-    p_action_type TEXT CHECK (p_action_type IN ('dismiss', 'warning', 'content_removal', 'temporary_suspension', 'permanent_ban')),
-    p_target_user_id UUID DEFAULT NULL,
+    p_action_type TEXT,
     p_reason TEXT,
+    p_target_user_id UUID DEFAULT NULL,
     p_expires_at TIMESTAMPTZ DEFAULT NULL
 )
 RETURNS BOOLEAN AS $$
 DECLARE
     report_record RECORD;
 BEGIN
+    -- Validate action type
+    IF p_action_type NOT IN ('dismiss', 'warning', 'content_removal', 'temporary_suspension', 'permanent_ban') THEN
+        RAISE EXCEPTION 'Invalid action_type';
+    END IF;
+
     -- Verify admin
     IF NOT is_admin() THEN
         RAISE EXCEPTION 'Admin access required';
@@ -659,3 +697,7 @@ GRANT EXECUTE ON FUNCTION get_match_partner(UUID, UUID) TO authenticated;
 
 -- Service role gets all permissions
 GRANT ALL ON ALL FUNCTIONS IN SCHEMA public TO service_role;
+
+-- The legacy batch matcher is superseded by request_automatic_match/run_queued_matching.
+-- Keep its definition for migration compatibility but prevent participant-triggered execution.
+REVOKE ALL ON FUNCTION run_matching_engine(UUID) FROM PUBLIC, anon, authenticated;
