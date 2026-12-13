@@ -219,3 +219,41 @@ $$;
 
 REVOKE ALL ON FUNCTION public.respond_to_match(UUID, BOOLEAN) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION public.respond_to_match(UUID, BOOLEAN) TO authenticated;
+
+
+-- Verification and moderation flags are server-controlled, not editable by participants.
+CREATE OR REPLACE FUNCTION public.protect_participant_profile_controls()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+DECLARE
+  v_email_confirmed_at TIMESTAMPTZ;
+BEGIN
+  SELECT email_confirmed_at INTO v_email_confirmed_at
+  FROM auth.users
+  WHERE id = NEW.user_id;
+
+  NEW.is_verified := (v_email_confirmed_at IS NOT NULL);
+
+  IF auth.uid() IS NOT NULL AND NOT public.is_admin(auth.uid()) THEN
+    IF TG_OP = 'UPDATE' THEN
+      NEW.is_eligible := OLD.is_eligible;
+      NEW.suspended_at := OLD.suspended_at;
+      NEW.suspension_reason := OLD.suspension_reason;
+    ELSE
+      NEW.is_eligible := TRUE;
+      NEW.suspended_at := NULL;
+      NEW.suspension_reason := NULL;
+    END IF;
+  END IF;
+
+  RETURN NEW;
+END;
+$$;
+
+DROP TRIGGER IF EXISTS participant_profiles_protect_controls ON public.participant_profiles;
+CREATE TRIGGER participant_profiles_protect_controls
+BEFORE INSERT OR UPDATE ON public.participant_profiles
+FOR EACH ROW EXECUTE FUNCTION public.protect_participant_profile_controls();
