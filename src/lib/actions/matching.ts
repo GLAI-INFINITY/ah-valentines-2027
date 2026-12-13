@@ -239,3 +239,72 @@ export async function respondToMatch(matchId: string, accept: boolean) {
     return { error: "Unable to update your match response. Please try again." };
   }
 }
+
+
+const matchingPreferencesSchema = z.object({
+  age: z.number().int().min(18).max(100),
+  gender: z.enum(["MALE", "FEMALE"]),
+  preferred_gender: z.enum(["MEN", "WOMEN", "EVERYONE"]),
+  min_age: z.number().int().min(18).max(100),
+  max_age: z.number().int().min(18).max(100),
+}).refine((value) => value.min_age <= value.max_age, {
+  message: "Minimum age cannot exceed maximum age",
+  path: ["min_age"],
+});
+
+export async function saveMatchingPreferences(input: {
+  age: number;
+  gender: "MALE" | "FEMALE";
+  preferred_gender: "MEN" | "WOMEN" | "EVERYONE";
+  min_age: number;
+  max_age: number;
+}) {
+  const parsed = matchingPreferencesSchema.safeParse(input);
+  if (!parsed.success) return { error: parsed.error.flatten().fieldErrors };
+
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return { error: "Unauthorized" };
+
+  const { data: profile, error: profileError } = await supabase
+    .from("participant_profiles")
+    .select("id")
+    .eq("user_id", user.id)
+    .single();
+
+  if (profileError || !profile) return { error: "Participant profile not found" };
+
+  const { data, error } = await supabase
+    .from("matching_preferences")
+    .upsert({
+      participant_id: profile.id,
+      ...parsed.data,
+      updated_at: new Date().toISOString(),
+    }, { onConflict: "participant_id" })
+    .select()
+    .single();
+
+  if (error) {
+    console.error("Failed to save matching preferences:", error);
+    return { error: "Unable to save matching preferences" };
+  }
+
+  revalidatePath("/profile");
+  revalidatePath("/matching");
+  return { data, error: null };
+}
+
+export async function requestAutomaticMatch() {
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return { error: "Unauthorized" };
+
+  const { data, error } = await supabase.rpc("request_automatic_match");
+  if (error) {
+    return { error: error.message || "Unable to request a match" };
+  }
+
+  revalidatePath("/matching");
+  revalidatePath("/messages");
+  return { data: Array.isArray(data) ? data[0] : data, error: null };
+}
