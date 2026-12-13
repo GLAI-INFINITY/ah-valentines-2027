@@ -146,3 +146,76 @@ CREATE INDEX IF NOT EXISTS idx_matches_status ON public.matches(status);
 
 -- Explicitly keep this bridge non-destructive. The legacy table remains the FK target
 -- until every function, view, RLS policy and admin query has been migrated and tested.
+
+
+-- Mutual match acceptance: a match becomes active only after both matched users
+-- explicitly accept. The row lock makes simultaneous responses safe.
+CREATE OR REPLACE FUNCTION public.respond_to_match(
+  p_match_id UUID,
+  p_accept BOOLEAN
+)
+RETURNS TABLE(match_status TEXT, participant_a_accepted BOOLEAN, participant_b_accepted BOOLEAN)
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+DECLARE
+  v_profile_id UUID;
+  v_match public.matches%ROWTYPE;
+BEGIN
+  SELECT id INTO v_profile_id
+  FROM public.participant_profiles
+  WHERE user_id = auth.uid();
+
+  IF v_profile_id IS NULL THEN
+    RAISE EXCEPTION 'Participant profile not found';
+  END IF;
+
+  SELECT * INTO v_match
+  FROM public.matches
+  WHERE id = p_match_id
+  FOR UPDATE;
+
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'Match not found';
+  END IF;
+
+  IF v_profile_id NOT IN (v_match.participant_a_id, v_match.participant_b_id) THEN
+    RAISE EXCEPTION 'Not authorized to respond to this match';
+  END IF;
+
+  IF v_match.status <> 'pending' THEN
+    RAISE EXCEPTION 'Match is no longer pending';
+  END IF;
+
+  IF NOT p_accept THEN
+    UPDATE public.matches
+    SET status = 'cancelled',
+        ended_at = NOW(),
+        ended_by = v_profile_id,
+        ended_reason = 'A participant declined the match',
+        updated_at = NOW()
+    WHERE id = p_match_id;
+  ELSIF v_profile_id = v_match.participant_a_id THEN
+    UPDATE public.matches
+    SET participant_a_accepted = TRUE,
+        status = CASE WHEN participant_b_accepted THEN 'active' ELSE 'pending' END,
+        updated_at = NOW()
+    WHERE id = p_match_id;
+  ELSE
+    UPDATE public.matches
+    SET participant_b_accepted = TRUE,
+        status = CASE WHEN participant_a_accepted THEN 'active' ELSE 'pending' END,
+        updated_at = NOW()
+    WHERE id = p_match_id;
+  END IF;
+
+  RETURN QUERY
+  SELECT m.status, m.participant_a_accepted, m.participant_b_accepted
+  FROM public.matches m
+  WHERE m.id = p_match_id;
+END;
+$$;
+
+REVOKE ALL ON FUNCTION public.respond_to_match(UUID, BOOLEAN) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.respond_to_match(UUID, BOOLEAN) TO authenticated;
