@@ -21,7 +21,11 @@
     "supabase:push": "supabase db push",
     "supabase:studio": "supabase studio",
     "db:generate": "supabase gen types typescript --local > src/types/database.generated.ts",
-    "clean": "rm -rf .next node_modules/.cache"
+    "clean": "rm -rf .next node_modules/.cache",
+    "prisma:generate": "prisma generate",
+    "prisma:migrate:dev": "prisma migrate dev",
+    "prisma:migrate:deploy": "prisma migrate deploy",
+    "prisma:studio": "prisma studio"
   },
   "dependencies": {
     "@hookform/resolvers": "^7.0.10",
@@ -57,7 +61,10 @@
     "react-dom": "19.3.1",
     "react-hook-form": "^7.92.0",
     "tailwind-merge": "^3.7.3",
-    "zod": "^4.6.7"
+    "zod": "^4.6.7",
+    "@prisma/client": "5.22.0",
+    "argon2": "^0.31.2",
+    "jose": "^6.1.0"
   },
   "devDependencies": {
     "@playwright/test": "^1.65.2",
@@ -76,7 +83,8 @@
     "supabase": "^3.5.0",
     "tailwindcss": "4.3.3",
     "typescript": "^5",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "prisma": "5.22.0"
   },
   "packageManager": "pnpm@12.26.0"
 }

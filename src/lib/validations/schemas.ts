@@ -43,7 +43,7 @@ export const registerSchema = z.object({
 });
 
 export const loginSchema = z.object({
-  email: z.string().email("Please enter a valid email address").toLowerCase().trim(),
+  email: z.string().min(1, "Enter your email or username").max(254).trim(),
   password: z.string().min(1, "Password is required"),
 });
 
@@ -90,7 +90,7 @@ export const profileSchema = z.object({
 // ============================================================
 
 export const chatRequestSchema = z.object({
-  match_id: z.uuid("Invalid match ID"),
+  match_id: z.string().min(1, "Invalid match ID"),
   message: z
     .string()
     .max(500, "Message must be at most 500 characters")
@@ -100,7 +100,7 @@ export const chatRequestSchema = z.object({
 });
 
 export const respondToChatRequestSchema = z.object({
-  chat_request_id: z.uuid("Invalid chat request ID"),
+  chat_request_id: z.string().min(1, "Invalid chat request ID"),
   action: z.enum(["accept", "decline"]),
 });
 
@@ -109,7 +109,7 @@ export const respondToChatRequestSchema = z.object({
 // ============================================================
 
 export const sendMessageSchema = z.object({
-  conversation_id: z.uuid("Invalid conversation ID"),
+  conversation_id: z.string().min(1, "Invalid conversation ID"),
   content: z
     .string()
     .min(1, "Message cannot be empty")
@@ -118,7 +118,7 @@ export const sendMessageSchema = z.object({
 });
 
 export const updateMessageStatusSchema = z.object({
-  message_id: z.uuid("Invalid message ID"),
+  message_id: z.string().min(1, "Invalid message ID"),
   status: z.enum(["delivered", "read"]),
 });
 
@@ -127,16 +127,16 @@ export const updateMessageStatusSchema = z.object({
 // ============================================================
 
 export const requestIdentityRevealSchema = z.object({
-  match_id: z.uuid("Invalid match ID"),
+  match_id: z.string().min(1, "Invalid match ID"),
 });
 
 export const respondToIdentityRevealSchema = z.object({
-  identity_reveal_id: z.uuid("Invalid identity reveal ID"),
+  identity_reveal_id: z.string().min(1, "Invalid identity reveal ID"),
   action: z.enum(["accept", "decline"]),
 });
 
 export const withdrawIdentityRevealSchema = z.object({
-  identity_reveal_id: z.uuid("Invalid identity reveal ID"),
+  identity_reveal_id: z.string().min(1, "Invalid identity reveal ID"),
 });
 
 // ============================================================
@@ -144,7 +144,7 @@ export const withdrawIdentityRevealSchema = z.object({
 // ============================================================
 
 export const blockSchema = z.object({
-  blocked_id: z.uuid("Invalid participant ID"),
+  blocked_id: z.string().min(1, "Invalid participant ID"),
   reason: z
     .string()
     .max(500, "Reason must be at most 500 characters")
@@ -154,13 +154,13 @@ export const blockSchema = z.object({
 });
 
 export const unblockSchema = z.object({
-  block_id: z.uuid("Invalid block ID"),
+  block_id: z.string().min(1, "Invalid block ID"),
 });
 
 export const reportSchema = z.object({
-  reported_id: z.uuid("Invalid participant ID"),
-  match_id: z.uuid("Invalid match ID").optional(),
-  conversation_id: z.uuid("Invalid conversation ID").optional(),
+  reported_id: z.string().min(1, "Invalid participant ID"),
+  match_id: z.string().min(1, "Invalid match ID").optional(),
+  conversation_id: z.string().min(1, "Invalid conversation ID").optional(),
   category: z.enum([
     "harassment",
     "inappropriate_behaviour",
@@ -188,9 +188,9 @@ export const reportSchema = z.object({
 // ============================================================
 
 export const adminActionSchema = z.object({
-  report_id: z.uuid("Invalid report ID"),
+  report_id: z.string().min(1, "Invalid report ID"),
   action_type: z.enum(["warning", "suspension", "ban", "content_removal", "account_reinstatement"]),
-  target_user_id: z.uuid("Invalid user ID").optional(),
+  target_user_id: z.string().min(1, "Invalid user ID").optional(),
   reason: z.string().min(1, "Reason is required").max(1000, "Reason must be at most 1000 characters"),
   expires_at: z.iso.datetime().optional(),
 });
@@ -236,7 +236,7 @@ export const participantFilterSchema = paginationSchema.extend({
 });
 
 export const matchFilterSchema = paginationSchema.extend({
-  round_id: z.uuid().optional(),
+  round_id: z.string().min(1, ).optional(),
   status: z.enum(["pending", "active", "completed", "withdrawn", "cancelled"]).optional(),
 });
 

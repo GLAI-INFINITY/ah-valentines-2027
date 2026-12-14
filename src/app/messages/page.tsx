@@ -82,13 +82,13 @@ function MessagesContent() {
       participant_a_id: "mock-profile-1",
       participant_b_id: "mock-profile-2",
       status: "active",
-      started_at: new Date(Date.now() - 86400000 * 2).toISOString(),
+      started_at: "2026-12-11T12:00:00.000Z",
       ended_at: null,
       ended_by: null,
       ended_reason: null,
-      last_message_at: new Date(Date.now() - 3600000).toISOString(),
-      created_at: new Date(Date.now() - 86400000 * 2).toISOString(),
-      updated_at: new Date(Date.now() - 3600000).toISOString(),
+      last_message_at: "2026-12-11T12:00:00.000Z",
+      created_at: "2026-12-11T12:00:00.000Z",
+      updated_at: "2026-12-11T12:00:00.000Z",
       other_participant: {
         id: "mock-profile-2",
         user_id: "mock-user-2",
@@ -100,8 +100,8 @@ function MessagesContent() {
         withdrawal_requested_at: null,
         suspended_at: null,
         suspension_reason: null,
-        created_at: new Date().toISOString(),
-        updated_at: new Date().toISOString(),
+        created_at: "2026-12-13T12:00:00.000Z",
+        updated_at: "2026-12-13T12:00:00.000Z",
       },
       other_participant_id: "mock-profile-2",
       unread_count: 2,
@@ -111,10 +111,10 @@ function MessagesContent() {
         sender_id: "mock-profile-2",
         content: "Hey! I saw your profile and thought we'd get along great. Want to chat?",
         status: "sent",
-        sent_at: new Date(Date.now() - 3600000).toISOString(),
+        sent_at: "2026-12-11T12:00:00.000Z",
         delivered_at: null,
         read_at: null,
-        created_at: new Date(Date.now() - 3600000).toISOString(),
+        created_at: "2026-12-11T12:00:00.000Z",
       },
     },
     {
@@ -124,13 +124,13 @@ function MessagesContent() {
       participant_a_id: "mock-profile-3",
       participant_b_id: "mock-profile-1",
       status: "active",
-      started_at: new Date(Date.now() - 86400000 * 5).toISOString(),
+      started_at: "2026-12-11T12:00:00.000Z",
       ended_at: null,
       ended_by: null,
       ended_reason: null,
-      last_message_at: new Date(Date.now() - 86400000).toISOString(),
-      created_at: new Date(Date.now() - 86400000 * 5).toISOString(),
-      updated_at: new Date(Date.now() - 86400000).toISOString(),
+      last_message_at: "2026-12-11T12:00:00.000Z",
+      created_at: "2026-12-11T12:00:00.000Z",
+      updated_at: "2026-12-11T12:00:00.000Z",
       other_participant: {
         id: "mock-profile-3",
         user_id: "mock-user-3",
@@ -142,8 +142,8 @@ function MessagesContent() {
         withdrawal_requested_at: null,
         suspended_at: null,
         suspension_reason: null,
-        created_at: new Date().toISOString(),
-        updated_at: new Date().toISOString(),
+        created_at: "2026-12-13T12:00:00.000Z",
+        updated_at: "2026-12-13T12:00:00.000Z",
       },
       other_participant_id: "mock-profile-3",
       unread_count: 0,
@@ -153,10 +153,10 @@ function MessagesContent() {
         sender_id: "mock-profile-1",
         content: "That sounds amazing! I love photography too.",
         status: "read",
-        sent_at: new Date(Date.now() - 86400000).toISOString(),
-        delivered_at: new Date(Date.now() - 86400000 + 60000).toISOString(),
-        read_at: new Date(Date.now() - 86400000 + 120000).toISOString(),
-        created_at: new Date(Date.now() - 86400000).toISOString(),
+        sent_at: "2026-12-11T12:00:00.000Z",
+        delivered_at: "2026-12-11T12:00:00.000Z",
+        read_at: "2026-12-11T12:00:00.000Z",
+        created_at: "2026-12-11T12:00:00.000Z",
       },
     },
     {
@@ -166,13 +166,13 @@ function MessagesContent() {
       participant_a_id: "mock-profile-1",
       participant_b_id: "mock-profile-4",
       status: "active",
-      started_at: new Date(Date.now() - 86400000).toISOString(),
+      started_at: "2026-12-11T12:00:00.000Z",
       ended_at: null,
       ended_by: null,
       ended_reason: null,
-      last_message_at: new Date(Date.now() - 1800000).toISOString(),
-      created_at: new Date(Date.now() - 86400000).toISOString(),
-      updated_at: new Date(Date.now() - 1800000).toISOString(),
+      last_message_at: "2026-12-11T12:00:00.000Z",
+      created_at: "2026-12-11T12:00:00.000Z",
+      updated_at: "2026-12-11T12:00:00.000Z",
       other_participant: {
         id: "mock-profile-4",
         user_id: "mock-user-4",
@@ -184,8 +184,8 @@ function MessagesContent() {
         withdrawal_requested_at: null,
         suspended_at: null,
         suspension_reason: null,
-        created_at: new Date().toISOString(),
-        updated_at: new Date().toISOString(),
+        created_at: "2026-12-13T12:00:00.000Z",
+        updated_at: "2026-12-13T12:00:00.000Z",
       },
       other_participant_id: "mock-profile-4",
       unread_count: 1,
@@ -195,10 +195,10 @@ function MessagesContent() {
         sender_id: "mock-profile-4",
         content: "Just finished a great mystery novel! Any recommendations?",
         status: "sent",
-        sent_at: new Date(Date.now() - 1800000).toISOString(),
+        sent_at: "2026-12-11T12:00:00.000Z",
         delivered_at: null,
         read_at: null,
-        created_at: new Date(Date.now() - 1800000).toISOString(),
+        created_at: "2026-12-11T12:00:00.000Z",
       },
     },
   ];
@@ -211,10 +211,10 @@ function MessagesContent() {
         sender_id: "mock-profile-2",
         content: "Hey! I saw your profile and thought we'd get along great. Want to chat?",
         status: "read",
-        sent_at: new Date(Date.now() - 3600000).toISOString(),
-        delivered_at: new Date(Date.now() - 3590000).toISOString(),
-        read_at: new Date(Date.now() - 3580000).toISOString(),
-        created_at: new Date(Date.now() - 3600000).toISOString(),
+        sent_at: "2026-12-11T12:00:00.000Z",
+        delivered_at: "2026-12-11T12:00:00.000Z",
+        read_at: "2026-12-11T12:00:00.000Z",
+        created_at: "2026-12-11T12:00:00.000Z",
       },
       {
         id: "mock-msg-1-2",
@@ -222,10 +222,10 @@ function MessagesContent() {
         sender_id: "mock-profile-1",
         content: "Hi! Thanks for reaching out. I'd love to chat. What made you reach out?",
         status: "read",
-        sent_at: new Date(Date.now() - 3500000).toISOString(),
-        delivered_at: new Date(Date.now() - 3490000).toISOString(),
-        read_at: new Date(Date.now() - 3480000).toISOString(),
-        created_at: new Date(Date.now() - 3500000).toISOString(),
+        sent_at: "2026-12-11T12:00:00.000Z",
+        delivered_at: "2026-12-11T12:00:00.000Z",
+        read_at: "2026-12-11T12:00:00.000Z",
+        created_at: "2026-12-11T12:00:00.000Z",
       },
       {
         id: "mock-msg-1-3",
@@ -233,10 +233,10 @@ function MessagesContent() {
         sender_id: "mock-profile-2",
         content: "Your introduction about sunsets really resonated with me. I love watching them too!",
         status: "sent",
-        sent_at: new Date(Date.now() - 3400000).toISOString(),
+        sent_at: "2026-12-11T12:00:00.000Z",
         delivered_at: null,
         read_at: null,
-        created_at: new Date(Date.now() - 3400000).toISOString(),
+        created_at: "2026-12-11T12:00:00.000Z",
       },
       {
         id: "mock-msg-1-4",
@@ -244,10 +244,10 @@ function MessagesContent() {
         sender_id: "mock-profile-2",
         content: "Do you have a favorite spot to watch the sunset?",
         status: "sent",
-        sent_at: new Date(Date.now() - 3600000).toISOString(),
+        sent_at: "2026-12-11T12:00:00.000Z",
         delivered_at: null,
         read_at: null,
-        created_at: new Date(Date.now() - 3600000).toISOString(),
+        created_at: "2026-12-11T12:00:00.000Z",
       },
     ],
     "mock-conv-2": [
@@ -257,10 +257,10 @@ function MessagesContent() {
         sender_id: "mock-profile-3",
         content: "Hey! Your profile caught my eye. Love the photo!",
         status: "read",
-        sent_at: new Date(Date.now() - 86400000).toISOString(),
-        delivered_at: new Date(Date.now() - 86400000 + 60000).toISOString(),
-        read_at: new Date(Date.now() - 86400000 + 120000).toISOString(),
-        created_at: new Date(Date.now() - 86400000).toISOString(),
+        sent_at: "2026-12-11T12:00:00.000Z",
+        delivered_at: "2026-12-11T12:00:00.000Z",
+        read_at: "2026-12-11T12:00:00.000Z",
+        created_at: "2026-12-11T12:00:00.000Z",
       },
       {
         id: "mock-msg-2-2",
@@ -268,10 +268,10 @@ function MessagesContent() {
         sender_id: "mock-profile-1",
         content: "That sounds amazing! I love photography too.",
         status: "read",
-        sent_at: new Date(Date.now() - 86400000 + 180000).toISOString(),
-        delivered_at: new Date(Date.now() - 86400000 + 240000).toISOString(),
-        read_at: new Date(Date.now() - 86400000 + 300000).toISOString(),
-        created_at: new Date(Date.now() - 86400000 + 180000).toISOString(),
+        sent_at: "2026-12-11T12:00:00.000Z",
+        delivered_at: "2026-12-11T12:00:00.000Z",
+        read_at: "2026-12-11T12:00:00.000Z",
+        created_at: "2026-12-11T12:00:00.000Z",
       },
     ],
     "mock-conv-3": [
@@ -281,10 +281,10 @@ function MessagesContent() {
         sender_id: "mock-profile-4",
         content: "Just finished a great mystery novel! Any recommendations?",
         status: "sent",
-        sent_at: new Date(Date.now() - 1800000).toISOString(),
+        sent_at: "2026-12-11T12:00:00.000Z",
         delivered_at: null,
         read_at: null,
-        created_at: new Date(Date.now() - 1800000).toISOString(),
+        created_at: "2026-12-11T12:00:00.000Z",
       },
     ],
   };
@@ -408,7 +408,7 @@ function MessagesContent() {
         if (unreadIds.length > 0) {
           await supabase
             .from("messages")
-            .update({ status: "delivered", delivered_at: new Date().toISOString() })
+            .update({ status: "delivered", delivered_at: "2026-12-13T12:00:00.000Z" })
             .in("id", unreadIds);
 
           // Update local conversation unread count
@@ -462,7 +462,7 @@ function MessagesContent() {
           if (newMessage.sender_id !== profile?.id) {
             supabase
               .from("messages")
-              .update({ status: "delivered", delivered_at: new Date().toISOString() })
+              .update({ status: "delivered", delivered_at: "2026-12-13T12:00:00.000Z" })
               .eq("id", newMessage.id);
           }
         }
@@ -484,7 +484,7 @@ function MessagesContent() {
 
     // In dev/E2E mode, handle locally without Supabase
     if (isDevMode) {
-      const now = new Date().toISOString();
+      const now = "2026-12-13T12:00:00.000Z";
       const optimisticMessage: Message = {
         id: `mock-msg-${Date.now()}`,
         conversation_id: selectedConversation.id,
@@ -504,7 +504,7 @@ function MessagesContent() {
       setTimeout(() => {
         setMessages((prev) =>
           prev.map((m) =>
-            m.id === optimisticMessage.id ? { ...m, status: "delivered", delivered_at: new Date().toISOString() } : m
+            m.id === optimisticMessage.id ? { ...m, status: "delivered", delivered_at: "2026-12-13T12:00:00.000Z" } : m
           )
         );
         // Update conversation last message

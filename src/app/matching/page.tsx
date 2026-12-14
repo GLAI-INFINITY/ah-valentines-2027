@@ -9,6 +9,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui";
 import { useAuth } from "@/hooks/use-auth";
 import { useParticipant } from "@/hooks/use-participant";
 import { createClient } from "@/lib/supabase/client";
+import { respondToMatch } from "@/lib/actions/matching";
 import type { ParticipantProfile, Match } from "@/types/database";
 import { useToast } from "@/components/ui/use-toast";
 import { Textarea } from "@/components/ui/textarea";
@@ -19,6 +20,8 @@ interface MatchWithProfile extends Match {
   chat_request_status?: "none" | "pending" | "accepted" | "declined";
   chat_request_id?: string | null;
   conversation_id?: string | null;
+  participant_a_accepted?: boolean;
+  participant_b_accepted?: boolean;
 }
 
 interface ChatRequestWithProfile {
@@ -47,7 +50,7 @@ function MatchingContent() {
   const [chatRequests, setChatRequests] = useState<ChatRequestWithProfile[]>([]);
 
   // Check if in dev/E2E mode (mock user)
-  const isDevMode = typeof window !== "undefined" && (!process.env.NEXT_PUBLIC_SUPABASE_URL || document.cookie.includes('e2e-test-bypass=true'));
+  const isDevMode = process.env.NODE_ENV !== "production" && typeof window !== "undefined" && (!process.env.NEXT_PUBLIC_SUPABASE_URL || document.cookie.includes('e2e-test-bypass=true'));
 
   // Check if mock data should be disabled (for empty state test)
   const disableMockData = searchParams?.get('mock') === 'false';
@@ -207,6 +210,8 @@ function MatchingContent() {
           },
         ];
 
+        // This effect intentionally hydrates the development-only mock state.
+        // eslint-disable-next-line react-hooks/set-state-in-effect
         setMatches(mockMatches);
         if (!disableMockData) {
           setChatRequests(mockChatRequests);
@@ -237,7 +242,7 @@ function MatchingContent() {
             : match.participant_a_id;
 
           const { data: matchedProfile } = await supabase
-            .from("participants")
+            .from("participant_profiles")
             .select("*")
             .eq("id", matchedParticipantId)
             .single();
@@ -266,6 +271,43 @@ function MatchingContent() {
 
     fetchMatches();
   }, [isAuthenticated, hasProfile, isEligible, isVerified, profile?.id, toast]);
+
+  const handleMatchResponse = async (match: MatchWithProfile, accept: boolean) => {
+    setSendingRequest(match.id);
+    const result = await respondToMatch(match.id, accept);
+    setSendingRequest(null);
+
+    if (result.error) {
+      toast({
+        variant: "destructive",
+        title: "Could not update match",
+        description: typeof result.error === "string" ? result.error : "Please try again.",
+      });
+      return;
+    }
+
+    const response = result.data as {
+      match_status?: Match["status"];
+      participant_a_accepted?: boolean;
+      participant_b_accepted?: boolean;
+    } | null;
+
+    setMatches((current) => current.map((item) => item.id === match.id
+      ? {
+          ...item,
+          status: response?.match_status ?? (accept ? "pending" : "cancelled"),
+          participant_a_accepted: response?.participant_a_accepted ?? (item.participant_a_id === profile?.id ? accept : item.participant_a_accepted),
+          participant_b_accepted: response?.participant_b_accepted ?? (item.participant_b_id === profile?.id ? accept : item.participant_b_accepted),
+        }
+      : item));
+
+    toast({
+      title: accept ? "Response recorded" : "Match declined",
+      description: accept
+        ? "Your match becomes active only after the other participant accepts too."
+        : "This match has been declined.",
+    });
+  };
 
   const handleChatRequest = (match: MatchWithProfile) => {
     setChatRequestModal({ open: true, match });
@@ -660,22 +702,34 @@ function MatchingContent() {
                         Matched: {new Date(match.created_at).toLocaleDateString()}
                       </span>
 
-                      {match.chat_request_status === "pending" ? (
-                        <>
+                      {match.status === "pending" ? (
+                        <div className="flex flex-wrap items-center gap-2">
                           <span className="px-2 py-1 rounded-full bg-warning-100 dark:bg-warning-900/30 text-warning-700 dark:text-warning-300 text-xs font-medium" data-testid="pending-badge">
-                            Pending
+                            Awaiting acceptance
                           </span>
-                          <Button variant="ghost" size="sm" className="text-warning-600 hover:bg-warning-50 dark:hover:bg-warning-900/20">
-                            Request Sent
-                          </Button>
-                        </>
-                      ) : match.chat_request_status === "accepted" ? (
+                          {((match.participant_a_id === profile?.id && match.participant_a_accepted) ||
+                            (match.participant_b_id === profile?.id && match.participant_b_accepted)) ? (
+                            <span className="text-xs text-fg-muted">You accepted — waiting for the other person.</span>
+                          ) : (
+                            <>
+                              <Button size="sm" loading={sendingRequest === match.id} onClick={() => handleMatchResponse(match, true)}>
+                                Accept match
+                              </Button>
+                              <Button size="sm" variant="ghost" disabled={sendingRequest === match.id} onClick={() => handleMatchResponse(match, false)}>
+                                Decline
+                              </Button>
+                            </>
+                          )}
+                        </div>
+                      ) : match.status === "active" && match.chat_request_status === "pending" ? (
+                        <span className="text-xs text-fg-muted">Chat request sent</span>
+                      ) : match.status === "active" && match.chat_request_status === "accepted" ? (
                         <Button size="sm" variant="secondary" asChild>
                           <a href={`/messages?conversation=${match.id}`}>
                             <MessageCircle className="h-4 w-4 mr-1" /> Chat
                           </a>
                         </Button>
-                      ) : (
+                      ) : match.status === "active" ? (
                         <Button
                           size="sm"
                           loading={sendingRequest === match.id}
@@ -685,6 +739,8 @@ function MatchingContent() {
                         >
                           <MessageCircle className="h-4 w-4 mr-1" /> Send Chat Request
                         </Button>
+                      ) : (
+                        <span className="text-xs text-fg-muted">This match is no longer active.</span>
                       )}
                     </div>
                   </CardContent>

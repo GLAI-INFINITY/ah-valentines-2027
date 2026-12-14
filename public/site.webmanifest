@@ -1,0 +1,17 @@
+{
+  "name": "AH Valentine's 2027",
+  "short_name": "AH Valentines",
+  "description": "Meet someone new this Valentine's. Connect anonymously and discover a connection.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#1c1016",
+  "theme_color": "#1c1016",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

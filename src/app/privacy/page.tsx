@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+
 import { Shield, Lock, Mail, User, Trash2, Clock, ArrowLeft, ChevronDown, ChevronUp } from "lucide-react";
 import { MainLayout } from "@/components/layout/main-layout";
 import { Button } from "@/components/ui";
@@ -172,7 +174,7 @@ export default function PrivacyPage() {
           {/* Header */}
           <div className="mb-12 text-center">
             <Button variant="ghost" size="sm" asChild className="mb-6 justify-start">
-              <a href="/"><ArrowLeft className="h-4 w-4 mr-1" /> Back to Home</a>
+              <Link href="/"><ArrowLeft className="h-4 w-4 mr-1" /> Back to Home</Link>
             </Button>
             <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-full bg-burgundy-100 dark:bg-burgundy-900">
               <Shield className="h-8 w-8 text-burgundy-600 dark:text-burgundy-400" />
