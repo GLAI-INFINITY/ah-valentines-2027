@@ -38,6 +38,7 @@ export async function POST(request: NextRequest) {
     const user = await prisma.user.create({
       data: {
         username, email, passwordHash,
+        profile: { create: { interests: [] } },
       },
       select: { id: true, username: true, email: true, displayName: true, isAdmin: true },
     });
