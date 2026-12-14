@@ -74,7 +74,7 @@ export async function getCurrentUser() {
   if (!payload) return null;
   const user = await prisma.user.findUnique({
     where: { id: payload.userId },
-    select: { id: true, username: true, email: true, displayName: true, isAdmin: true, isSuspended: true, createdAt: true, profile: true },
+    select: { id: true, username: true, email: true, displayName: true, isAdmin: true, isSuspended: true, createdAt: true, profile: { select: { id: true, userId: true, bio: true, interests: true, avatarUrl: true, createdAt: true, updatedAt: true } } },
   });
   if (!user || user.isSuspended) return null;
   return user;
