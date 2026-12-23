@@ -87,13 +87,11 @@ function ProfileContent() {
     setLoading(true);
 
     try {
-      {
-        await updateProfile(formData);
+      await updateProfile(formData);
         toast({
           title: hasProfile ? "Profile Updated" : "Profile Created!",
           description: "Your anonymous profile has been saved.",
         });
-      }
     } catch (error) {
       console.error("Failed to save profile:", error);
       toast({
