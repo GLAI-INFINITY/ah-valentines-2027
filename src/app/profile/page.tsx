@@ -10,10 +10,8 @@ import { Label } from "@/components/ui";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui";
 import { useAuth } from "@/hooks/use-auth";
 import { useParticipant } from "@/hooks/use-participant";
-import { createClient } from "@/lib/supabase/client";
 import { profileSchema } from "@/lib/validations/schemas";
 import { useToast } from "@/components/ui/use-toast";
-import type { ParticipantProfile } from "@/types/database";
 
 function ProfileContent() {
   const router = useRouter();
@@ -89,31 +87,12 @@ function ProfileContent() {
     setLoading(true);
 
     try {
-      if (hasProfile) {
+      {
         await updateProfile(formData);
         toast({
-          title: "Profile Updated",
+          title: hasProfile ? "Profile Updated" : "Profile Created!",
           description: "Your anonymous profile has been saved.",
         });
-      } else {
-        const supabase = createClient();
-        const { data: { user } } = await supabase.auth.getUser();
-        if (!user) throw new Error("Not authenticated");
-
-        const { error } = await supabase
-          .from("participant_profiles")
-          .insert({
-            user_id: user.id,
-            ...formData,
-          });
-
-        if (error) throw error;
-
-        toast({
-          title: "Profile Created!",
-          description: "Your anonymous profile is ready. You can now participate in matching.",
-        });
-        refetch();
       }
     } catch (error) {
       console.error("Failed to save profile:", error);
