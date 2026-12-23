@@ -10,7 +10,6 @@ import { Label } from "@/components/ui";
 import { MainLayout } from "@/components/layout/main-layout";
 import { useToast } from "@/components/ui/use-toast";
 import { loginSchema } from "@/lib/validations/schemas";
-import { createClient } from "@/lib/supabase/client";
 
 function LoginPageContent() {
   const router = useRouter();
@@ -55,41 +54,19 @@ function LoginPageContent() {
     }
 
     setLoading(true);
-    const supabase = createClient();
-
     try {
-      const { error } = await supabase.auth.signInWithPassword({
-        email: email.trim(),
-        password,
+      const response = await fetch("/api/auth/login", {
+        method: "POST", headers: { "Content-Type": "application/json" }, credentials: "include",
+        body: JSON.stringify({ email: email.trim(), password }),
       });
-
-      if (error) {
-        if (error.message.includes("Email not confirmed")) {
-          setErrors({ form: "Please verify your email address before signing in." });
-          toast({
-            variant: "destructive",
-            title: "Email Not Verified",
-            description: "Check your inbox for the verification link.",
-          });
-        } else if (error.message.includes("Invalid login credentials")) {
-          setErrors({ form: "Invalid email or password. Please try again." });
-        } else {
-          setErrors({ form: error.message });
-        }
-        return;
-      }
-
-      toast({
-        title: "Welcome back!",
-        description: "You've been signed in successfully.",
-      });
+      const data = await response.json();
+      if (!response.ok) { setErrors({ form: data.error || "Unable to sign in. Please try again." }); return; }
+      toast({ title: "Welcome back!", description: "You have been signed in successfully." });
       router.push(redirect);
       router.refresh();
     } catch {
       setErrors({ form: "An unexpected error occurred. Please try again." });
-    } finally {
-      setLoading(false);
-    }
+    } finally { setLoading(false); }
   };
 
   return (
@@ -116,10 +93,10 @@ function LoginPageContent() {
             )}
 
             <div>
-              <Label htmlFor="email">Email Address</Label>
+              <Label htmlFor="email">Email or Username</Label>
               <Input
                 id="email"
-                type="email"
+                type="text"
                 autoComplete="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}

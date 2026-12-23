@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, Suspense } from "react";
+import { useCallback, useEffect, useState, Suspense } from "react";
 import { Plus, ChevronLeft, ChevronRight, Play, Loader2, Heart, Users, CheckCircle, XCircle, Clock, AlertCircle, MoreVertical, Eye } from "lucide-react";
 import { AdminLayout } from "../../admin-layout";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui";
@@ -38,12 +38,7 @@ function MatchingRoundsContent() {
   const [newRoundNumber, setNewRoundNumber] = useState("");
 
   // Fetch rounds on mount
-  useEffect(() => {
-    fetchRounds();
-  }, []);
-
-  const fetchRounds = async () => {
-    setLoading(true);
+  const fetchRounds = useCallback(async () => {
     try {
       const response = await fetch("/api/admin/matching-rounds");
       if (!response.ok) throw new Error("Failed to fetch rounds");
@@ -59,7 +54,13 @@ function MatchingRoundsContent() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [toast]);
+
+  // Fetching from the server is the intended external synchronization for this page.
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    void fetchRounds();
+  }, [fetchRounds]);
 
   const handleCreateRound = async (e: React.FormEvent) => {
     e.preventDefault();

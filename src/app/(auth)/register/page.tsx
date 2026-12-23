@@ -11,7 +11,6 @@ import { Checkbox } from "@/components/ui";
 import { MainLayout } from "@/components/layout/main-layout";
 import { useToast } from "@/components/ui/use-toast";
 import { registerSchema } from "@/lib/validations/schemas";
-import { createClient } from "@/lib/supabase/client";
 import { MIN_PARTICIPANT_AGE } from "@/lib/constants";
 
 export default function RegisterPage() {
@@ -90,49 +89,19 @@ const validateField = (name: FormDataKey, value: string | boolean) => {
     }
 
     setLoading(true);
-    const supabase = createClient();
-
     try {
-      const { data, error } = await supabase.auth.signUp({
-        email: formData.email.trim(),
-        password: formData.password,
-        options: {
-          data: {
-            username: formData.username.trim(),
-          },
-          emailRedirectTo: `${window.location.origin}/auth/verify-email`,
-        },
+      const response = await fetch("/api/auth/register", {
+        method: "POST", headers: { "Content-Type": "application/json" }, credentials: "include",
+        body: JSON.stringify({ username: formData.username, email: formData.email, password: formData.password, agreeToRules: formData.agreeToRules, confirmEligibility: formData.confirmEligibility }),
       });
-
-      if (error) {
-        if (error.message.includes("User already registered")) {
-          setErrors({ form: "An account with this email already exists." });
-        } else if (error.message.includes("Username")) {
-          setErrors({ username: "This username is already taken." });
-        } else {
-          setErrors({ form: error.message });
-        }
-        return;
-      }
-
-      if (data.user && !data.session) {
-        toast({
-          title: "Account Created!",
-          description: "Please check your email to verify your account before signing in.",
-        });
-        router.push("/auth/login?verified=true");
-      } else {
-        toast({
-          title: "Welcome!",
-          description: "Your account has been created. You can now sign in.",
-        });
-        router.push("/auth/login");
-      }
+      const data = await response.json();
+      if (!response.ok) { setErrors({ form: data.error || "Unable to create your account." }); return; }
+      toast({ title: "Welcome!", description: "Your account has been created." });
+      router.push("/dashboard");
+      router.refresh();
     } catch {
       setErrors({ form: "An unexpected error occurred. Please try again." });
-    } finally {
-      setLoading(false);
-    }
+    } finally { setLoading(false); }
   };
 
   const passwordStrengthLabels = ["Very Weak", "Weak", "Fair", "Good", "Strong"];
